@@ -1,0 +1,5 @@
+env: local 
+replicas: 1 
+image: 
+  repository: ghcr.io/mkansari-81104/gitops-demo 
+  tag: "none"
