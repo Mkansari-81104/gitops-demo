@@ -1,0 +1,38 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+    paths: ["app/**"]
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        run: |
+          TAG=${GITHUB_SHA::7}
+          IMAGE=ghcr.io/mkansari-81104/gitops-demo:$TAG
+          docker build -t $IMAGE ./app
+          docker push $IMAGE
+          echo "TAG=$TAG" >> $GITHUB_ENV
+
+      - name: Update dev
+        run: |
+          sed -i "s/^  tag:.*/  tag: \"$TAG\"/" chart/values-dev.yaml
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git commit -am "dev: deploy $TAG"
+          git push
