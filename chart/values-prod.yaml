@@ -1,0 +1,4 @@
+env: prod
+replicas: 3
+image:
+  tag: "none"
