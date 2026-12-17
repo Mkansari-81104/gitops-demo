@@ -1,0 +1,4 @@
+env: staging
+replicas: 2
+image:
+  tag: "none"
